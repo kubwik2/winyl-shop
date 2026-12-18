@@ -1,0 +1,140 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (React)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Detect frontend directory
+        id: detect
+        run: |
+          if [ -f "frontend/package.json" ]; then
+            echo "dir=frontend" >> "$GITHUB_OUTPUT"
+          elif [ -f "client/package.json" ]; then
+            echo "dir=client" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=" >> "$GITHUB_OUTPUT"
+            echo "::notice::Frontend directory (frontend/ or client/) with package.json not found yet — skipping frontend checks."
+          fi
+
+      - name: Setup Node.js
+        if: steps.detect.outputs.dir != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        if: steps.detect.outputs.dir != ''
+        working-directory: ${{ steps.detect.outputs.dir }}
+        run: |
+          if [ -f "package-lock.json" ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Lint
+        if: steps.detect.outputs.dir != ''
+        working-directory: ${{ steps.detect.outputs.dir }}
+        run: npm run lint --if-present
+
+      - name: Build
+        if: steps.detect.outputs.dir != ''
+        working-directory: ${{ steps.detect.outputs.dir }}
+        run: npm run build --if-present
+
+      - name: Test
+        if: steps.detect.outputs.dir != ''
+        working-directory: ${{ steps.detect.outputs.dir }}
+        run: npm test --if-present
+        env:
+          CI: true
+
+  backend:
+    name: Backend (Express + PostgreSQL)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: winyl_shop_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Detect backend directory
+        id: detect
+        run: |
+          if [ -f "backend/package.json" ]; then
+            echo "dir=backend" >> "$GITHUB_OUTPUT"
+          elif [ -f "server/package.json" ]; then
+            echo "dir=server" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=" >> "$GITHUB_OUTPUT"
+            echo "::notice::Backend directory (backend/ or server/) with package.json not found yet — skipping backend checks."
+          fi
+
+      - name: Setup Node.js
+        if: steps.detect.outputs.dir != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        if: steps.detect.outputs.dir != ''
+        working-directory: ${{ steps.detect.outputs.dir }}
+        run: |
+          if [ -f "package-lock.json" ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Lint
+        if: steps.detect.outputs.dir != ''
+        working-directory: ${{ steps.detect.outputs.dir }}
+        run: npm run lint --if-present
+
+      - name: Build
+        if: steps.detect.outputs.dir != ''
+        working-directory: ${{ steps.detect.outputs.dir }}
+        run: npm run build --if-present
+
+      - name: Test
+        if: steps.detect.outputs.dir != ''
+        working-directory: ${{ steps.detect.outputs.dir }}
+        run: npm test --if-present
+        env:
+          CI: true
+          NODE_ENV: test
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/winyl_shop_test
+          JWT_SECRET: ci-test-jwt-secret
+          JWT_REFRESH_SECRET: ci-test-jwt-refresh-secret
