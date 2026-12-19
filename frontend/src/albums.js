@@ -18,6 +18,7 @@ export const albums = [
     id: 2,
     title: 'Currents',
     artist: 'Tame Impala',
+    featured: true,
     year: 2015,
     description: 'Psychodeliczny pop z wyrazistym basem i syntezatorami. Album otwiera „Let It Happen”.',
     price: 89,
