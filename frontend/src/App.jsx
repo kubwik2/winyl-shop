@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { albums } from './albums'
+import { useEffect, useRef, useState } from 'react'
+import { albums, demoProfile } from './albums'
 
 const priceFormat = new Intl.NumberFormat('pl-PL', {
   style: 'currency',
@@ -13,9 +13,7 @@ function FeaturedAlbum({ album }) {
         <p className="featured-label">Polecana płyta</p>
         <h2>{album.title}</h2>
         <p>{album.artist} · {album.year}</p>
-        <a href={`#album-${album.id}`}>
-          Zobacz w katalogu <span aria-hidden="true">↓</span>
-        </a>
+        <a href={`#album-${album.id}`}>Zobacz w katalogu</a>
       </div>
       <div className="sleeve">
         <img src={album.cover} alt="" />
@@ -227,14 +225,60 @@ function Home({ cart, onAdd }) {
   )
 }
 
-function AccountDialog({ dialogRef }) {
+function OrderDetails({ order }) {
+  const total = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+
+  return (
+    <details className="order">
+      <summary>
+        <span>
+          <strong>Zamówienie nr {order.id}</strong>
+          <small>{order.date} · {order.status}</small>
+        </span>
+        <strong>{priceFormat.format(total)}</strong>
+      </summary>
+      <ul>
+        {order.items.map(item => {
+          const album = albums.find(album => album.id === item.albumId)
+          return (
+            <li key={item.albumId}>
+              {album && <img src={album.cover} alt="" />}
+              <div>
+                <strong>{album?.title ?? 'Płyta niedostępna'}</strong>
+                <small>{album?.artist}</small>
+                <span>{item.quantity} × {priceFormat.format(item.price)}</span>
+              </div>
+              <strong>{priceFormat.format(item.price * item.quantity)}</strong>
+            </li>
+          )
+        })}
+      </ul>
+    </details>
+  )
+}
+
+function Profile({ user, onBack }) {
+  return (
+    <>
+      <h2 id="account-title">Profil przykładowy</h2>
+      <div className="profile-info">
+        <strong>{user.username}</strong>
+        <span>{user.email}</span>
+      </div>
+      <h3>Historia zamówień</h3>
+      {user.orders.length === 0 && <p>Brak zamówień.</p>}
+      {user.orders.map(order => <OrderDetails key={order.id} order={order} />)}
+      <button className="profile-link" onClick={onBack}>Wróć do logowania</button>
+    </>
+  )
+}
+
+function AccountForm({ onPreview }) {
   const [register, setRegister] = useState(false)
   const [message, setMessage] = useState('')
-  const formRef = useRef(null)
 
-  function showForm(registration) {
-    formRef.current.reset()
-    setRegister(registration)
+  function switchForm() {
+    setRegister(!register)
     setMessage('')
   }
 
@@ -244,17 +288,9 @@ function AccountDialog({ dialogRef }) {
   }
 
   return (
-    <dialog
-      className="account-dialog"
-      ref={dialogRef}
-      aria-labelledby="account-title"
-      onClose={() => showForm(false)}
-    >
-      <button className="close" aria-label="Zamknij" onClick={() => dialogRef.current.close()}>
-        ×
-      </button>
+    <>
       <h2 id="account-title">{register ? 'Rejestracja' : 'Logowanie'}</h2>
-      <form ref={formRef} method="dialog" onSubmit={handleSubmit} onInput={() => setMessage('')}>
+      <form key={register} method="dialog" onSubmit={handleSubmit} onInput={() => setMessage('')}>
         <label>
           Nazwa użytkownika
           <input name="username" autoComplete="username" required pattern=".*\S.*" />
@@ -279,10 +315,40 @@ function AccountDialog({ dialogRef }) {
       </form>
       <p>
         {register ? 'Masz już konto?' : 'Nie masz konta?'}{' '}
-        <button type="button" onClick={() => showForm(!register)}>
+        <button type="button" onClick={switchForm}>
           {register ? 'Zaloguj się' : 'Zarejestruj się'}
         </button>
       </p>
+      {!register && (
+        <button className="profile-link" onClick={onPreview}>Zobacz przykładowy profil</button>
+      )}
+    </>
+  )
+}
+
+function AccountDialog({ onClose }) {
+  const dialogRef = useRef(null)
+  const [preview, setPreview] = useState(false)
+
+  useEffect(() => {
+    dialogRef.current.showModal()
+  }, [])
+
+  return (
+    <dialog
+      className={preview ? 'account-dialog profile' : 'account-dialog'}
+      ref={dialogRef}
+      aria-labelledby="account-title"
+      onClose={onClose}
+    >
+      <button className="close" aria-label="Zamknij" onClick={() => dialogRef.current.close()}>
+        ×
+      </button>
+      {preview ? (
+        <Profile user={demoProfile} onBack={() => setPreview(false)} />
+      ) : (
+        <AccountForm onPreview={() => setPreview(true)} />
+      )}
     </dialog>
   )
 }
@@ -349,7 +415,7 @@ function CartDialog({ dialogRef, cart, setCart }) {
 }
 
 export default function App() {
-  const accountRef = useRef(null)
+  const [accountOpen, setAccountOpen] = useState(false)
   const cartRef = useRef(null)
   const [cart, setCart] = useState({})
   const count = Object.values(cart).reduce((sum, quantity) => sum + (quantity || 1), 0)
@@ -372,7 +438,7 @@ export default function App() {
           disabled
         />
         <nav>
-          <button aria-haspopup="dialog" onClick={() => accountRef.current.showModal()}>
+          <button aria-haspopup="dialog" onClick={() => setAccountOpen(true)}>
             Konto
           </button>
           <button aria-haspopup="dialog" onClick={() => cartRef.current.showModal()}>
@@ -381,7 +447,7 @@ export default function App() {
         </nav>
       </header>
 
-      <AccountDialog dialogRef={accountRef} />
+      {accountOpen && <AccountDialog onClose={() => setAccountOpen(false)} />}
       <CartDialog dialogRef={cartRef} cart={cart} setCart={setCart} />
       <Home cart={cart} onAdd={addToCart} />
 

@@ -53,3 +53,27 @@ export const albums = [
     cover: pinkFloyd,
   },
 ]
+
+export const demoProfile = {
+  username: 'winyl_fan',
+  email: 'winyl_fan@example.com',
+  orders: [
+    {
+      id: 1042,
+      date: '12.05.2026',
+      status: 'Wysłane',
+      items: [
+        { albumId: 2, quantity: 2, price: 89 },
+        { albumId: 4, quantity: 1, price: 119 },
+      ],
+    },
+    {
+      id: 1015,
+      date: '23.04.2026',
+      status: 'Dostarczone',
+      items: [
+        { albumId: 1, quantity: 1, price: 109 },
+      ],
+    },
+  ],
+}

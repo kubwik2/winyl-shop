@@ -124,20 +124,10 @@ main h2 {
 }
 
 .featured .featured-label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   font-size: 13px;
   font-weight: bold;
   letter-spacing: 2px;
   text-transform: uppercase;
-}
-
-.featured-label::before {
-  content: '';
-  width: 32px;
-  height: 2px;
-  background: currentColor;
 }
 
 .featured h2 {
@@ -148,9 +138,7 @@ main h2 {
 }
 
 .featured a {
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
+  display: inline-block;
   margin-top: 28px;
   padding: 12px 20px;
   background: #1b1b19;
@@ -487,7 +475,84 @@ dialog::backdrop {
   font-size: 14px;
 }
 
-.cart-dialog {
+.profile-link {
+  display: block;
+  margin: 20px auto 0;
+  padding: 4px;
+  background: none;
+  border: none;
+  color: #625f59;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.profile-info {
+  display: grid;
+  padding-left: 14px;
+  border-left: 4px solid #ff642f;
+  overflow-wrap: anywhere;
+}
+
+.profile h3 {
+  margin: 28px 0 12px;
+}
+
+.order {
+  border-top: 1px solid #dcdad3;
+}
+
+.order summary, .order li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.order summary {
+  padding: 16px 0;
+  cursor: pointer;
+}
+
+.order summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg);
+  margin: 0 4px 4px 0;
+}
+
+.order[open] summary::after {
+  transform: rotate(225deg);
+  margin-top: 8px;
+}
+
+.order small {
+  display: block;
+  color: #625f59;
+  font-size: 14px;
+}
+
+.order summary > strong, .order li > strong {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+}
+
+.order li {
+  margin-bottom: 16px;
+}
+
+.order img {
+  width: 68px;
+}
+
+.cart-dialog, .account-dialog.profile {
   width: min(720px, 94%);
   padding: 36px clamp(18px, 4vw, 36px);
 }
@@ -646,5 +711,18 @@ footer {
 @media (max-width: 500px) {
   .album-grid {
     grid-template-columns: 1fr;
+  }
+
+  .order summary, .order li {
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .order img {
+    width: 48px;
+  }
+
+  .order summary::after {
+    flex-shrink: 0;
   }
 }
