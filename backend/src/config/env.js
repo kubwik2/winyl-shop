@@ -1,6 +1,5 @@
 import 'dotenv/config';
 
-// Centralne miejsce na konfigurację z pliku backend/.env
 export const env = {
   port: Number(process.env.PORT) || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
