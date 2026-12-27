@@ -80,12 +80,22 @@ header nav {
   gap: 20px;
 }
 
-header button {
+header button, .account-dialog p button {
   padding: 0;
   border: none;
   background: none;
   color: #625f59;
   font-weight: bold;
+}
+
+header button:enabled, .account-dialog p button {
+  color: #1b1b19;
+  cursor: pointer;
+}
+
+header button:enabled:hover, .account-dialog p button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 main {
@@ -292,11 +302,11 @@ main h2 {
   background: #efeee9;
 }
 
-body:has(.album-details[open]) {
+body:has(dialog[open]) {
   overflow: hidden;
 }
 
-.album-details {
+dialog {
   width: min(880px, 94%);
   max-height: 90dvh;
   padding: 48px 36px 36px;
@@ -308,7 +318,7 @@ body:has(.album-details[open]) {
   overscroll-behavior: contain;
 }
 
-.album-details::backdrop {
+dialog::backdrop {
   background: #181715a6;
 }
 
@@ -353,7 +363,7 @@ body:has(.album-details[open]) {
   gap: 12px;
 }
 
-.purchase > button, .review-form button {
+.purchase > button, .review-form button, .account-dialog form button {
   border: none;
   border-radius: 6px;
   padding: 8px 18px;
@@ -394,12 +404,13 @@ body:has(.album-details[open]) {
   color: #b54110;
 }
 
-.review-form, .review-form > label {
+.review-form {
   display: grid;
   gap: 12px;
 }
 
-.review-form > label {
+.review-form > label, .account-dialog label {
+  display: grid;
   gap: 4px;
 }
 
@@ -431,7 +442,7 @@ body:has(.album-details[open]) {
   outline: 2px solid #1b1b19;
 }
 
-.review-form input[type="email"], .review-form textarea {
+.review-form input[type="email"], .review-form textarea, .account-dialog input {
   width: 100%;
   min-width: 0;
   border: 1px solid #c5c2ba;
@@ -440,14 +451,40 @@ body:has(.album-details[open]) {
   resize: vertical;
 }
 
-.review-form button {
+.review-form button, .account-dialog form button {
   background: #ff642f;
   color: #1b1b19;
   cursor: pointer;
 }
 
-.review-form button:hover {
+.review-form button:hover, .account-dialog form button:hover {
   background: #ff794c;
+}
+
+.account-dialog {
+  width: min(420px, 94%);
+  padding: 36px clamp(20px, 5vw, 36px);
+}
+
+.account-dialog h2 {
+  margin: 0 0 24px;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+
+.account-dialog form {
+  display: grid;
+  gap: 16px;
+}
+
+.account-dialog p {
+  margin: 20px 0 0;
+  text-align: center;
+}
+
+.account-dialog [role="status"] {
+  color: #625f59;
+  font-size: 14px;
 }
 
 footer {

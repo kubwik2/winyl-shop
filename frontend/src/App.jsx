@@ -210,7 +210,69 @@ function Home() {
   )
 }
 
+function AccountDialog({ dialogRef }) {
+  const [register, setRegister] = useState(false)
+  const [message, setMessage] = useState('')
+  const formRef = useRef(null)
+
+  function showForm(registration) {
+    formRef.current.reset()
+    setRegister(registration)
+    setMessage('')
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    setMessage('To podgląd formularza. Dane nie zostały wysłane.')
+  }
+
+  return (
+    <dialog
+      className="account-dialog"
+      ref={dialogRef}
+      aria-labelledby="account-title"
+      onClose={() => showForm(false)}
+    >
+      <button className="close" aria-label="Zamknij" onClick={() => dialogRef.current.close()}>
+        ×
+      </button>
+      <h2 id="account-title">{register ? 'Rejestracja' : 'Logowanie'}</h2>
+      <form ref={formRef} method="dialog" onSubmit={handleSubmit} onInput={() => setMessage('')}>
+        <label>
+          Nazwa użytkownika
+          <input name="username" autoComplete="username" required pattern=".*\S.*" />
+        </label>
+        {register && (
+          <label>
+            E-mail
+            <input type="email" name="email" autoComplete="email" required />
+          </label>
+        )}
+        <label>
+          Hasło
+          <input
+            type="password"
+            name="password"
+            autoComplete={register ? 'new-password' : 'current-password'}
+            required
+          />
+        </label>
+        <button type="submit">{register ? 'Załóż konto' : 'Zaloguj się'}</button>
+        {message && <span role="status">{message}</span>}
+      </form>
+      <p>
+        {register ? 'Masz już konto?' : 'Nie masz konta?'}{' '}
+        <button type="button" onClick={() => showForm(!register)}>
+          {register ? 'Zaloguj się' : 'Zarejestruj się'}
+        </button>
+      </p>
+    </dialog>
+  )
+}
+
 export default function App() {
+  const accountRef = useRef(null)
+
   return (
     <>
       <header id="top">
@@ -224,11 +286,14 @@ export default function App() {
           disabled
         />
         <nav>
-          <button disabled>Konto</button>
+          <button aria-haspopup="dialog" onClick={() => accountRef.current.showModal()}>
+            Konto
+          </button>
           <button disabled>Koszyk</button>
         </nav>
       </header>
 
+      <AccountDialog dialogRef={accountRef} />
       <Home />
 
       <footer>
