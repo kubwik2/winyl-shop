@@ -13,6 +13,9 @@ export const albums = [
     price: 109,
     stock: 5,
     cover: daftPunk,
+    reviews: [
+      { author: 'Marta', rating: 5, text: 'Najczęściej wracam do „Giorgio by Moroder”. Świetnie słychać każdy instrument.' },
+    ],
   },
   {
     id: 2,
@@ -24,6 +27,10 @@ export const albums = [
     price: 89,
     stock: 3,
     cover: tameImpala,
+    reviews: [
+      { author: 'Ola', rating: 5, text: 'Kupiłam dla „Let It Happen”, a teraz najczęściej słucham drugiej strony.' },
+      { author: 'Michał', rating: 4, text: 'Bardzo dobry bas. Na moim egzemplarzu słychać kilka trzasków na początku.' },
+    ],
   },
   {
     id: 3,

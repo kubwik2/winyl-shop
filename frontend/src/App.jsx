@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { albums } from './albums'
 
 const priceFormat = new Intl.NumberFormat('pl-PL', {
@@ -24,9 +24,7 @@ function FeaturedAlbum({ album }) {
   )
 }
 
-function Quantity({ album }) {
-  const [quantity, setQuantity] = useState(1)
-
+function Quantity({ album, quantity, setQuantity }) {
   if (!album.stock) return <span>Brak w magazynie</span>
 
   function changeQuantity(event) {
@@ -69,18 +67,128 @@ function Quantity({ album }) {
   )
 }
 
-function AlbumCard({ album }) {
+function ReviewForm({ onAdd }) {
+  const [rating, setRating] = useState(0)
+
+  function submitReview(event) {
+    event.preventDefault()
+    const text = event.currentTarget.elements.text
+    text.value = text.value.trim()
+    if (text.reportValidity()) onAdd({ author: 'Ty', rating, text: text.value })
+  }
+
   return (
-    <article className="album-card" id={`album-${album.id}`}>
-      <img src={album.cover} alt={`Okładka płyty ${album.title}`} />
-      <h3>{album.title}</h3>
-      <p>{album.artist} · {album.year}</p>
-      <p className="album-description">{album.description}</p>
-      <div className="album-bottom">
-        <strong>{priceFormat.format(album.price)}</strong>
-        <Quantity album={album} />
+    <form className="review-form" onSubmit={submitReview}>
+      <h3>Dodaj opinię</h3>
+      <fieldset>
+        <legend>Twoja ocena</legend>
+        {[1, 2, 3, 4, 5].map(value => (
+          <label key={value} className={value <= rating ? 'selected' : ''}>
+            <input
+              type="radio"
+              name="rating"
+              value={value}
+              aria-label={`${value} z 5`}
+              onChange={() => setRating(value)}
+              required
+            />
+            ★
+          </label>
+        ))}
+      </fieldset>
+      <label>
+        E-mail
+        <input type="email" name="email" autoComplete="email" required />
+      </label>
+      <label>
+        Treść opinii
+        <textarea name="text" rows="3" required />
+      </label>
+      <button type="submit">Dodaj opinię</button>
+    </form>
+  )
+}
+
+function Reviews({ reviews = [] }) {
+  const [myReview, setMyReview] = useState(null)
+  const list = myReview ? [myReview, ...reviews] : reviews
+
+  return (
+    <section className="reviews">
+      <div aria-live="polite">
+        <h3>Opinie o płycie ({list.length})</h3>
+        {!list.length && <p>Ta płyta nie ma jeszcze opinii.</p>}
+        {list.map(review => (
+          <article key={review.author}>
+            <strong>{review.author}</strong>
+            <span className="stars" role="img" aria-label={`Ocena: ${review.rating} z 5`}>
+              {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
+            </span>
+            <p>{review.text}</p>
+          </article>
+        ))}
       </div>
-    </article>
+      {myReview ? (
+        <p>Twoja opinia jest widoczna tylko do odświeżenia strony.</p>
+      ) : (
+        <ReviewForm onAdd={setMyReview} />
+      )}
+    </section>
+  )
+}
+
+function AlbumDetails({ album, quantity, setQuantity, dialogRef }) {
+  return (
+    <dialog ref={dialogRef} className="album-details" aria-labelledby={`title-${album.id}`}>
+      <form method="dialog">
+        <button className="close" aria-label="Zamknij szczegóły">×</button>
+      </form>
+      <div className="album-info">
+        <img src={album.cover} alt={`Okładka płyty ${album.title}`} />
+        <div>
+          <h2 id={`title-${album.id}`}>{album.title}</h2>
+          <p>{album.artist} · {album.year}</p>
+          <p>{album.description}</p>
+          <strong>{priceFormat.format(album.price)}</strong>
+          <p>Dostępne sztuki: {album.stock}</p>
+          <div className="purchase">
+            <Quantity album={album} quantity={quantity} setQuantity={setQuantity} />
+            <button type="button" disabled>Dodaj do koszyka</button>
+          </div>
+        </div>
+      </div>
+      <Reviews reviews={album.reviews} />
+    </dialog>
+  )
+}
+
+function AlbumCard({ album }) {
+  const dialogRef = useRef(null)
+  const [quantity, setQuantity] = useState(1)
+
+  return (
+    <>
+      <article className="album-card" id={`album-${album.id}`}>
+        <h3>
+          <button type="button" aria-haspopup="dialog" onClick={() => dialogRef.current.showModal()}>
+            <img src={album.cover} alt="" />
+            {album.title}
+          </button>
+        </h3>
+        <p>{album.artist} · {album.year}</p>
+        <p className="album-description">{album.description}</p>
+        <div className="album-bottom">
+          <strong>{priceFormat.format(album.price)}</strong>
+          <Quantity album={album} quantity={quantity} setQuantity={setQuantity} />
+        </div>
+      </article>
+      <AlbumDetails
+        album={album}
+        quantity={quantity}
+        setQuantity={setQuantity}
+        dialogRef={dialogRef}
+      />
+    </>
   )
 }
 
