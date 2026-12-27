@@ -137,7 +137,15 @@ function Reviews({ reviews = [] }) {
   )
 }
 
-function AlbumDetails({ album, quantity, setQuantity, dialogRef }) {
+function AlbumDetails({ album, quantity, setQuantity, dialogRef, inCart, onAdd }) {
+  const remaining = album.stock - inCart
+
+  function addToCart() {
+    dialogRef.current.close()
+    onAdd(album, quantity)
+    setQuantity(1)
+  }
+
   return (
     <dialog ref={dialogRef} className="album-details" aria-labelledby={`title-${album.id}`}>
       <form method="dialog">
@@ -150,11 +158,18 @@ function AlbumDetails({ album, quantity, setQuantity, dialogRef }) {
           <p>{album.artist} · {album.year}</p>
           <p>{album.description}</p>
           <strong>{priceFormat.format(album.price)}</strong>
-          <p>Dostępne sztuki: {album.stock}</p>
+          <p>Dostępne sztuki: {album.stock} · W koszyku: {inCart}</p>
           <div className="purchase">
             <Quantity album={album} quantity={quantity} setQuantity={setQuantity} />
-            <button type="button" disabled>Dodaj do koszyka</button>
+            <button type="button" disabled={!quantity || quantity > remaining} onClick={addToCart}>
+              Dodaj do koszyka
+            </button>
           </div>
+          {quantity > remaining && (
+            <p role="status">
+              {remaining ? `Możesz dodać jeszcze ${remaining} szt.` : 'Wszystkie dostępne sztuki są już w koszyku.'}
+            </p>
+          )}
         </div>
       </div>
       <Reviews reviews={album.reviews} />
@@ -162,7 +177,7 @@ function AlbumDetails({ album, quantity, setQuantity, dialogRef }) {
   )
 }
 
-function AlbumCard({ album }) {
+function AlbumCard({ album, inCart, onAdd }) {
   const dialogRef = useRef(null)
   const [quantity, setQuantity] = useState(1)
 
@@ -184,6 +199,8 @@ function AlbumCard({ album }) {
       </article>
       <AlbumDetails
         album={album}
+        inCart={inCart}
+        onAdd={onAdd}
         quantity={quantity}
         setQuantity={setQuantity}
         dialogRef={dialogRef}
@@ -192,7 +209,7 @@ function AlbumCard({ album }) {
   )
 }
 
-function Home() {
+function Home({ cart, onAdd }) {
   const featured = albums.find(album => album.featured)
 
   return (
@@ -202,7 +219,7 @@ function Home() {
         <h2>Płyty winylowe</h2>
         <div className="album-grid">
           {albums.map(album => (
-            <AlbumCard key={album.id} album={album} />
+            <AlbumCard key={album.id} album={album} inCart={cart[album.id] || 0} onAdd={onAdd} />
           ))}
         </div>
       </section>
@@ -270,8 +287,77 @@ function AccountDialog({ dialogRef }) {
   )
 }
 
+function CartItem({ album, quantity, onChange, onRemove }) {
+  return (
+    <li className="cart-item">
+      <img src={album.cover} alt="" />
+      <div className="cart-album">
+        <h3>{album.title}</h3>
+        <p>{album.artist}</p>
+        <button className="remove" aria-label={`Usuń z koszyka: ${album.title}`} onClick={onRemove}>
+          Usuń
+        </button>
+      </div>
+      <Quantity album={album} quantity={quantity} setQuantity={onChange} />
+      <strong>{priceFormat.format(album.price * (quantity || 1))}</strong>
+    </li>
+  )
+}
+
+function CartDialog({ dialogRef, cart, setCart }) {
+  const items = albums.filter(album => album.id in cart)
+  const total = items.reduce((sum, album) => sum + album.price * (cart[album.id] || 1), 0)
+
+  function removeItem(id) {
+    const updated = { ...cart }
+    delete updated[id]
+    setCart(updated)
+  }
+
+  return (
+    <dialog className="cart-dialog" ref={dialogRef} aria-labelledby="cart-title">
+      <button className="close" aria-label="Zamknij koszyk" onClick={() => dialogRef.current.close()}>
+        ×
+      </button>
+      <h2 id="cart-title">Koszyk</h2>
+      {items.length === 0 ? (
+        <p>Twój koszyk jest pusty.</p>
+      ) : (
+        <>
+          <ul>
+            {items.map(album => (
+              <CartItem
+                key={album.id}
+                album={album}
+                quantity={cart[album.id]}
+                onChange={value => setCart({ ...cart, [album.id]: value })}
+                onRemove={() => removeItem(album.id)}
+              />
+            ))}
+          </ul>
+          <p className="cart-total" aria-live="polite">
+            Razem <strong>{priceFormat.format(total)}</strong>
+          </p>
+        </>
+      )}
+      <div className="cart-actions">
+        <button className="back" onClick={() => dialogRef.current.close()}>Wróć do katalogu</button>
+        {items.length > 0 && <button disabled>Złóż zamówienie</button>}
+      </div>
+    </dialog>
+  )
+}
+
 export default function App() {
   const accountRef = useRef(null)
+  const cartRef = useRef(null)
+  const [cart, setCart] = useState({})
+  const count = Object.values(cart).reduce((sum, quantity) => sum + (quantity || 1), 0)
+
+  function addToCart(album, quantity) {
+    setCart({ ...cart, [album.id]: (cart[album.id] || 0) + quantity })
+    cartRef.current.showModal()
+  }
 
   return (
     <>
@@ -289,12 +375,15 @@ export default function App() {
           <button aria-haspopup="dialog" onClick={() => accountRef.current.showModal()}>
             Konto
           </button>
-          <button disabled>Koszyk</button>
+          <button aria-haspopup="dialog" onClick={() => cartRef.current.showModal()}>
+            Koszyk{count > 0 && ` (${count})`}
+          </button>
         </nav>
       </header>
 
       <AccountDialog dialogRef={accountRef} />
-      <Home />
+      <CartDialog dialogRef={cartRef} cart={cart} setCart={setCart} />
+      <Home cart={cart} onAdd={addToCart} />
 
       <footer>
         <span>© {new Date().getFullYear()} Winyl Shop</span>
