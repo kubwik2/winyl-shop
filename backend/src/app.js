@@ -4,6 +4,7 @@ import {env} from './config/env.js';
 import {errorHandler, notFoundHandler} from './middlewares/errorHandler.js';
 import {query} from "./config/db.js";
 import productRoutes from "./routes/productRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.get('/api/health', async (req, res, next) => {
     }
 });
 app.use('/api/products', productRoutes);
+app.use('/api/auth', authRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
