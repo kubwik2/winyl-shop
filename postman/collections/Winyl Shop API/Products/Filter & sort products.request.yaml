@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products?genre=Rock&sort=price_asc"
+method: GET
+queryParams:
+  - key: genre
+    value: Rock
+    disabled: false
+    description: ""
+  - key: sort
+    value: price_asc
+    disabled: false
+    description: ""
+order: 2000

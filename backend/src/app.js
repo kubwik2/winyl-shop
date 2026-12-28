@@ -3,6 +3,7 @@ import cors from 'cors';
 import {env} from './config/env.js';
 import {errorHandler, notFoundHandler} from './middlewares/errorHandler.js';
 import {query} from "./config/db.js";
+import productRoutes from "./routes/productRoutes.js";
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.get('/api/health', async (req, res, next) => {
         next(error);
     }
 });
+app.use('/api/products', productRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
