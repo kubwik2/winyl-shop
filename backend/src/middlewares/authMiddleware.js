@@ -19,3 +19,15 @@ export function authenticate(req, res, next) {
         return next(new AppError('Nieprawidłowy token dostępu', 401));
     }
 }
+
+export function authorizeRoles(...allowedRoles) {
+    return (req, res, next) => {
+        if (!req.user) {
+            return next(new AppError('Wymagane logowanie', 401));
+        }
+        if (!allowedRoles.includes(req.user.role)) {
+            return next(new AppError('Brak uprawnień do tej operacji', 403));
+        }
+        next();
+    };
+}
