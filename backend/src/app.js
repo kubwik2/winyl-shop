@@ -1,25 +1,32 @@
 import express from 'express';
 import cors from 'cors';
-import { env } from './config/env.js';
-import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
+import {env} from './config/env.js';
+import {errorHandler, notFoundHandler} from './middlewares/errorHandler.js';
+import {query} from "./config/db.js";
 
 const app = express();
 
 app.use(
-  cors({
-    origin: env.clientUrl,
-    credentials: true,
-  })
+    cors({
+        origin: env.clientUrl,
+        credentials: true,
+    })
 );
 
 app.use(express.json());
 
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    service: 'winyl-shop-backend',
-    timestamp: new Date().toISOString(),
-  });
+app.get('/api/health', async (req, res, next) => {
+    try {
+        const result = await query('SELECT NOW() AS db_time');
+        res.json({
+            status: 'ok',
+            service: 'winyl-shop-backend',
+            timestamp: new Date().toISOString(),
+            dbTime: result.rows[0].db_time,
+        });
+    } catch (error) {
+        next(error);
+    }
 });
 
 app.use(notFoundHandler);
