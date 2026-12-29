@@ -7,7 +7,11 @@ export function signAccessToken(user){
     return jwt.sign(payload,env.jwtSecret,{expiresIn: env.jwtExpiresIn});
 }
 export function signRefreshToken(user){
-    return jwt.sign({sub: user.id}, env.jwtRefreshSecret, {expiresIn: env.jwtRefreshExpiresIn});
+    return jwt.sign(
+        {sub: user.id, jti: crypto.randomUUID()},
+        env.jwtRefreshSecret,
+        {expiresIn: env.jwtRefreshExpiresIn}
+    );
 }
 export function verifyAccessToken(token){
     return jwt.verify(token,env.jwtSecret)
