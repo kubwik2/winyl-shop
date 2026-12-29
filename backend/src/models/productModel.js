@@ -5,7 +5,7 @@ export async function findGenres() {
     return result.rows.map(row => row.genre);
 }
 
-export async function findById(id) {
+export async function findProductById(id) {
     const result = await query('SELECT * FROM products WHERE id = $1', [id]);
     if (result.rows.length === 0) {
         return null;

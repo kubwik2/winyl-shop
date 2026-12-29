@@ -2,7 +2,7 @@ import {
     createProduct,
     deleteProduct,
     findAll,
-    findById,
+    findProductById,
     findGenres,
     updateProduct,
 } from "../models/productModel.js";
@@ -83,7 +83,7 @@ export async function listGenres() {
 
 export async function getProductById(rawId) {
     const id = parseProductId(rawId);
-    const product = await findById(id);
+    const product = await findProductById(id);
     if (!product) {
         throw new AppError('Nie znaleziono płyty o podanym ID', 404);
     }
@@ -98,7 +98,7 @@ export async function addProduct(data) {
 
 export async function editProduct(rawId, data) {
     const id = parseProductId(rawId);
-    const existing = await findById(id);
+    const existing = await findProductById(id);
     if (!existing) {
         throw new AppError('Nie znaleziono płyty o podanym ID', 404);
     }
