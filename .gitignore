@@ -74,3 +74,7 @@ uploads/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+# Local Postman workspace files in repo root (keep exported JSONs in docs/postman/)
+/.postman/
+/postman/
