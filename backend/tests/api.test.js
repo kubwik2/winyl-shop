@@ -1,21 +1,41 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import bcrypt from 'bcryptjs';
 import request from 'supertest';
 import app from '../src/app.js';
 import { pool, query } from '../src/config/db.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const initMigrationPath = path.resolve(__dirname, '../db/migrations/001_init.sql');
+
 describe('Winyl Shop Backend API — testy integracyjne', () => {
   const uniqueSuffix = Date.now();
+  const adminUserData = {
+    username: `admin_test_${uniqueSuffix}`,
+    email: `admin_test_${uniqueSuffix}@example.com`,
+    password: 'AdminPassword123!',
+  };
+  const otherUserData = {
+    username: `other_test_${uniqueSuffix}`,
+    email: `other_test_${uniqueSuffix}@example.com`,
+    password: 'OtherPassword123!',
+  };
   const testUserData = {
     username: `tester_${uniqueSuffix}`,
     email: `tester_${uniqueSuffix}@example.com`,
     password: 'Password123!',
   };
 
+  let adminUserId;
+  let otherUserId;
+  let testUserId;
   let adminToken;
   let userToken;
   let userRefreshToken;
-  let testUserId;
   let testProductId;
   let createdReviewId;
   let createdOrderId;
@@ -23,15 +43,27 @@ describe('Winyl Shop Backend API — testy integracyjne', () => {
   let foreignOrderId;
 
   before(async () => {
-    // 1. Zaloguj się jako zasiedowany administrator (kuba)
+    // 1. Upewnij się, że schemat tabel istnieje (kluczowe na pustej bazie w GitHub Actions CI!)
+    const initSql = await fs.readFile(initMigrationPath, 'utf-8');
+    await query(initSql);
+
+    // 2. Utwórz tymczasowe konto administratora i zaloguj się, żeby zdobyć adminToken
+    const adminHash = await bcrypt.hash(adminUserData.password, 10);
+    const adminRow = await query(
+      `INSERT INTO users (username, email, password_hash, role)
+       VALUES ($1, $2, $3, 'admin')
+       RETURNING id`,
+      [adminUserData.username, adminUserData.email, adminHash]
+    );
+    adminUserId = adminRow.rows[0].id;
+
     const adminLogin = await request(app)
       .post('/api/auth/login')
-      .send({ username: 'kuba', password: 'Admin123!' });
-
-    assert.equal(adminLogin.status, 200, 'Admin kuba musi móc się zalogować (uruchom najpierw npm run db:seed)');
+      .send({ username: adminUserData.username, password: adminUserData.password });
+    assert.equal(adminLogin.status, 200);
     adminToken = adminLogin.body.accessToken;
 
-    // 2. Utwórz tymczasową płytę testową (stock: 5), żeby nie zmieniać danych sklepu
+    // 3. Utwórz tymczasową płytę testową (stock: 5), żeby nie ruszać danych sklepu
     const createProductRes = await request(app)
       .post('/api/products')
       .set('Authorization', `Bearer ${adminToken}`)
@@ -47,22 +79,41 @@ describe('Winyl Shop Backend API — testy integracyjne', () => {
         cover: '/covers/test.jpg',
         featured: false,
       });
-
     assert.equal(createProductRes.status, 201);
     testProductId = createProductRes.body.id;
 
-    // 3. Pobierz przykładowe cudze ID opinii i zamówienia do testów uprawnień 403
-    const existingReview = await query('SELECT id FROM reviews LIMIT 1');
-    foreignReviewId = existingReview.rows[0]?.id ?? null;
+    // 4. Utwórz drugiego tymczasowego użytkownika z własną opinią i zamówieniem do testów 403
+    const otherHash = await bcrypt.hash(otherUserData.password, 10);
+    const otherRow = await query(
+      `INSERT INTO users (username, email, password_hash, role)
+       VALUES ($1, $2, $3, 'user')
+       RETURNING id`,
+      [otherUserData.username, otherUserData.email, otherHash]
+    );
+    otherUserId = otherRow.rows[0].id;
 
-    const existingOrder = await query('SELECT id FROM orders LIMIT 1');
-    foreignOrderId = existingOrder.rows[0]?.id ?? null;
+    const foreignReviewRow = await query(
+      `INSERT INTO reviews (user_id, product_id, email, rating, text)
+       VALUES ($1, $2, $3, 5, 'Cudza opinia do testu 403')
+       RETURNING id`,
+      [otherUserId, testProductId, otherUserData.email]
+    );
+    foreignReviewId = foreignReviewRow.rows[0].id;
+
+    const foreignOrderRow = await query(
+      `INSERT INTO orders (user_id, total_price, status)
+       VALUES ($1, 100, 'Złożone')
+       RETURNING id`,
+      [otherUserId]
+    );
+    foreignOrderId = foreignOrderRow.rows[0].id;
   });
 
   after(async () => {
-    // Sprzątanie po testach — usuwamy tymczasowego użytkownika i tymczasową płytę
-    if (testUserId) {
-      await query('DELETE FROM users WHERE id = $1', [testUserId]);
+    // Sprzątanie po testach — kaskadowo usuwa też tokeny, koszyki, opinie i zamówienia testowe
+    const userIds = [testUserId, otherUserId, adminUserId].filter(Boolean);
+    if (userIds.length > 0) {
+      await query('DELETE FROM users WHERE id = ANY($1::int[])', [userIds]);
     }
     if (testProductId) {
       await query('DELETE FROM products WHERE id = $1', [testProductId]);
@@ -153,7 +204,6 @@ describe('Winyl Shop Backend API — testy integracyjne', () => {
       userToken = refreshRes.body.accessToken;
       userRefreshToken = refreshRes.body.refreshToken;
 
-      // Stary token powinien zostać już usunięty z bazy
       const reuseRes = await request(app)
         .post('/api/auth/refresh')
         .send({ refreshToken: oldRefresh });
@@ -246,12 +296,10 @@ describe('Winyl Shop Backend API — testy integracyjne', () => {
     });
 
     it('Zwykły użytkownik nie może usunąć cudzej opinii (403), ale admin może usunąć każdą (200)', async () => {
-      if (foreignReviewId) {
-        const forbidden = await request(app)
-          .delete(`/api/reviews/${foreignReviewId}`)
-          .set('Authorization', `Bearer ${userToken}`);
-        assert.equal(forbidden.status, 403);
-      }
+      const forbidden = await request(app)
+        .delete(`/api/reviews/${foreignReviewId}`)
+        .set('Authorization', `Bearer ${userToken}`);
+      assert.equal(forbidden.status, 403);
 
       const adminDelete = await request(app)
         .delete(`/api/reviews/${createdReviewId}`)
@@ -267,7 +315,6 @@ describe('Winyl Shop Backend API — testy integracyjne', () => {
     });
 
     it('Dodaje do koszyka, pilnuje stanu magazynowego i realizuje zamówienie w transakcji', async () => {
-      // Dodaj 2 szt. (z 5 dostępnych)
       const addRes = await request(app)
         .post('/api/cart/items')
         .set('Authorization', `Bearer ${userToken}`)
@@ -276,14 +323,12 @@ describe('Winyl Shop Backend API — testy integracyjne', () => {
       assert.equal(addRes.body.totalItems, 2);
       assert.equal(addRes.body.totalPrice, 200);
 
-      // Próba dodania ponad stan magazynowy (2 + 4 > 5) -> 400
       const exceedRes = await request(app)
         .post('/api/cart/items')
         .set('Authorization', `Bearer ${userToken}`)
         .send({ productId: testProductId, quantity: 4 });
       assert.equal(exceedRes.status, 400);
 
-      // Złożenie zamówienia -> 201
       const orderRes = await request(app)
         .post('/api/orders')
         .set('Authorization', `Bearer ${userToken}`);
@@ -293,14 +338,12 @@ describe('Winyl Shop Backend API — testy integracyjne', () => {
       assert.equal(orderRes.body.items.length, 1);
       createdOrderId = orderRes.body.id;
 
-      // Koszyk powinien być teraz pusty
       const cartAfter = await request(app)
         .get('/api/cart')
         .set('Authorization', `Bearer ${userToken}`);
       assert.equal(cartAfter.status, 200);
       assert.equal(cartAfter.body.items.length, 0);
 
-      // Stan magazynowy płyty powinien spaść z 5 na 3
       const productAfter = await request(app).get(`/api/products/${testProductId}`);
       assert.equal(productAfter.status, 200);
       assert.equal(productAfter.body.stock, 3);
@@ -320,12 +363,10 @@ describe('Winyl Shop Backend API — testy integracyjne', () => {
       assert.equal(detailsRes.status, 200);
       assert.equal(detailsRes.body.items[0].quantity, 2);
 
-      if (foreignOrderId && foreignOrderId !== createdOrderId) {
-        const forbiddenOrder = await request(app)
-          .get(`/api/orders/${foreignOrderId}`)
-          .set('Authorization', `Bearer ${userToken}`);
-        assert.equal(forbiddenOrder.status, 403);
-      }
+      const forbiddenOrder = await request(app)
+        .get(`/api/orders/${foreignOrderId}`)
+        .set('Authorization', `Bearer ${userToken}`);
+      assert.equal(forbiddenOrder.status, 403);
 
       const statusRes = await request(app)
         .patch(`/api/orders/${createdOrderId}/status`)
