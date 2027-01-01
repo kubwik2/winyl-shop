@@ -161,7 +161,7 @@ const products = [
         genre: 'Hip-Hop',
         year: 2015,
         description:
-            'Połączenie hip-hopu, jazzu, funku i soulu — jeden z najwyżej ocenianych albumów XXI wieku.',
+            'Kendrick Lamar łączy hip-hop, jazz, funk i soul na jednym z najwyżej ocenianych albumów XXI wieku.',
         features: {
             rpm: 33,
             format: '2xLP',
@@ -281,7 +281,7 @@ const products = [
             format: '1xLP 180g',
             color: 'Czarny',
             label: 'Pink Floyd Records',
-            tracks: ['Shine On You Crazy Diamond (I–V)', 'Welcome to the Machine', 'Have a Cigar', 'Wish You Were Here'],
+            tracks: ['Shine On You Crazy Diamond (części od I do V)', 'Welcome to the Machine', 'Have a Cigar', 'Wish You Were Here'],
         },
         price: 125.0,
         stock: 6,
@@ -365,7 +365,7 @@ const products = [
         featured: false,
     },
     {
-        title: 'Nie pytaj o Polskę (Obywatel G.C. — Tak! Tak!)',
+        title: 'Nie pytaj o Polskę (z albumu „Tak! Tak!”)',
         artist: 'Obywatel G.C.',
         genre: 'Polska Klasyka',
         year: 1988,
@@ -403,12 +403,12 @@ const products = [
         featured: false,
     },
     {
-        title: 'Selected Ambient Works 85–92 (Edycja Limitowana)',
+        title: 'Selected Ambient Works 85-92 (Edycja Limitowana)',
         artist: 'Aphex Twin',
         genre: 'Elektronika',
         year: 1992,
         description:
-            'Przełomowy album ambient techno — obecnie wyprzedany (świetny do testowania stanu magazynowego 0).',
+            'Przełomowy album Aphex Twina łączący ambient z rytmami techno.',
         features: {
             rpm: 33,
             format: '2xLP Limitowana',
@@ -429,7 +429,7 @@ async function seed() {
     try {
         await client.query('BEGIN');
 
-        // 1. Użytkownicy — aktualizujemy rolę i hash hasła przy ponownym seedowaniu
+        // 1. Przy ponownym seedowaniu aktualizujemy rolę i hash hasła użytkownika
         const userMap = new Map();
         for (const user of users) {
             const passwordHash = await bcrypt.hash(user.password, 10);
@@ -452,7 +452,7 @@ async function seed() {
         }
         console.log(`Zaseedowano użytkowników: ${userMap.size}`);
 
-        // 2. Produkty (20 płyt winylowych) — bez dublowania przy ponownym uruchomieniu
+        // 2. Produkty (20 płyt winylowych) bez dublowania przy ponownym uruchomieniu
         const productMap = new Map();
         for (const product of products) {
             const existing = await client.query(
@@ -497,7 +497,7 @@ async function seed() {
                 username: 'michal',
                 productTitle: 'Random Access Memories',
                 rating: 5,
-                text: 'Referencyjna jakość tłoczenia 180g — zero trzasków, genialna dynamika.',
+                text: 'Świetne tłoczenie na winylu 180 g. Zero trzasków, genialna dynamika.',
             },
             {
                 username: 'marta',

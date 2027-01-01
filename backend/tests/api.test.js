@@ -12,7 +12,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const initMigrationPath = path.resolve(__dirname, '../db/migrations/001_init.sql');
 
-describe('Winyl Shop Backend API — testy integracyjne', () => {
+describe('Testy integracyjne API Winyl Shop', () => {
   const uniqueSuffix = Date.now();
   const adminUserData = {
     username: `admin_test_${uniqueSuffix}`,
@@ -110,7 +110,7 @@ describe('Winyl Shop Backend API — testy integracyjne', () => {
   });
 
   after(async () => {
-    // Sprzątanie po testach — kaskadowo usuwa też tokeny, koszyki, opinie i zamówienia testowe
+    // Sprzątanie po testach kaskadowo usuwa też tokeny, koszyki, opinie i zamówienia testowe
     const userIds = [testUserId, otherUserId, adminUserId].filter(Boolean);
     if (userIds.length > 0) {
       await query('DELETE FROM users WHERE id = ANY($1::int[])', [userIds]);

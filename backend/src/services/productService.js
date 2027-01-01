@@ -40,7 +40,7 @@ function parseProductData(data = {}) {
 
     const year = Number(data.year);
     if (!Number.isInteger(year) || year < 1900 || year > 2100) {
-        throw new AppError('Rok wydania musi być liczbą całkowitą z zakresu 1900–2100', 400);
+        throw new AppError('Rok wydania musi być liczbą całkowitą od 1900 do 2100', 400);
     }
 
     const price = Number(data.price);
