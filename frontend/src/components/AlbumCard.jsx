@@ -1,16 +1,12 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatPrice } from '../utils/formatters'
 import Cover from './Cover'
-import Quantity from './Quantity'
 
 export default function AlbumCard({ album }) {
-  const [quantity, setQuantity] = useState(1)
-
   return (
     <article className="album-card">
       <h3>
-        <Link to={`/products/${album.id}`} state={{ quantity }}>
+        <Link to={`/products/${album.id}`}>
           <Cover album={album} />
           {album.title}
         </Link>
@@ -19,7 +15,7 @@ export default function AlbumCard({ album }) {
       <p className="album-description">{album.description}</p>
       <div className="album-bottom">
         <strong>{formatPrice(album.price)}</strong>
-        <Quantity title={album.title} stock={album.stock} value={quantity} onChange={setQuantity} />
+        <small>{album.stock > 0 ? `${album.stock} szt.` : 'Wyprzedane'}</small>
       </div>
     </article>
   )
