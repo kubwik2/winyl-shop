@@ -66,36 +66,60 @@ header h1 a::before {
   background: radial-gradient(#1b1b19 6%, #ff642f 7% 26%, #1b1b19 27%);
 }
 
-header input {
-  flex: 1;
-  max-width: 430px;
-  padding: 10px 16px;
-  border: 1px solid #dcdad3;
-  border-radius: 6px;
-  background: white;
+header, header nav {
+  flex-wrap: wrap;
 }
 
 header nav {
   display: flex;
   gap: 20px;
+  align-items: center;
 }
 
-header button, .account-dialog p button {
-  padding: 0;
-  border: none;
-  background: none;
-  color: #625f59;
+header a, header button {
+  text-decoration: none;
   font-weight: bold;
 }
 
-header button:enabled, .account-dialog p button {
-  color: #1b1b19;
+header button, .text-button {
+  background: none;
+  color: inherit;
+  padding: 0;
+  border: none;
   cursor: pointer;
 }
 
-header button:enabled:hover, .account-dialog p button {
+header nav .active, header nav a:hover, header button:hover, .text-button {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+header nav .active {
+  text-decoration-color: #ff642f;
+  text-decoration-thickness: 3px;
+}
+
+.primary {
+  background: #ff642f;
+  color: #1b1b19;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+
+.primary:enabled:hover {
+  background: #ff794c;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+main .MuiAlert-root {
+  margin-block: 16px;
 }
 
 main {
@@ -181,6 +205,22 @@ main h2 {
     repeating-conic-gradient(from 25deg, #0c0c0c, #494949 26deg, #151515 50deg, #070707 90deg);
 }
 
+.filters {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.filters input, .filters select {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #c5c2ba;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+}
+
 .album-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -190,7 +230,6 @@ main h2 {
 .album-card {
   display: flex;
   flex-direction: column;
-  scroll-margin-top: 24px;
 }
 
 .album-card img, .album-info img {
@@ -206,19 +245,12 @@ main h2 {
   letter-spacing: -0.5px;
 }
 
-.album-card h3 button {
+.album-card h3 a {
   display: block;
-  width: 100%;
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  text-align: left;
-  letter-spacing: inherit;
-  cursor: pointer;
+  text-decoration: none;
 }
 
-.album-card h3 button:hover {
+.album-card h3 a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -290,37 +322,39 @@ main h2 {
   background: #efeee9;
 }
 
-body:has(dialog[open]) {
-  overflow: hidden;
+.album-info {
+  margin-top: 24px;
 }
 
-dialog {
-  width: min(880px, 94%);
-  max-height: 90dvh;
-  padding: 48px 36px 36px;
-  box-sizing: border-box;
-  border: 0;
-  border-radius: 10px;
-  background: #faf9f5;
-  color: inherit;
-  overscroll-behavior: contain;
+.album-info img {
+  align-self: start;
 }
 
-dialog::backdrop {
-  background: #181715a6;
+.features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding-block: 16px;
+  border-block: 1px solid #dcdad3;
 }
 
-.close {
-  position: absolute;
-  top: 4px;
-  right: 8px;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 28px;
+.features dt {
+  color: #625f59;
+  font-size: 14px;
+}
+
+.features dd {
+  margin: 0;
+  font-weight: bold;
+}
+
+.tracks {
+  margin-bottom: 20px;
+}
+
+.tracks summary {
   cursor: pointer;
+  font-weight: bold;
 }
 
 .album-info, .reviews {
@@ -351,19 +385,6 @@ dialog::backdrop {
   gap: 12px;
 }
 
-.purchase > button, .review-form button, .account-dialog form button, .cart-actions button {
-  border: none;
-  border-radius: 6px;
-  padding: 8px 18px;
-  font-weight: bold;
-}
-
-.purchase > button:disabled, .cart-actions button:disabled {
-  color: #625f59;
-  background: #e8e6e0;
-  cursor: not-allowed;
-}
-
 .reviews {
   grid-template-columns: 1fr 1fr;
   align-items: start;
@@ -387,104 +408,32 @@ dialog::backdrop {
   white-space: pre-line;
 }
 
-.stars {
+.reviews article .MuiRating-root {
   margin-left: 12px;
-  color: #b54110;
+  vertical-align: middle;
 }
 
-.review-form {
-  display: grid;
-  gap: 12px;
+.reviews article button {
+  margin: 8px 16px 0 0;
 }
 
-.review-form > label, .account-dialog label {
-  display: grid;
-  gap: 4px;
-}
-
-.review-form fieldset {
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.review-form fieldset label {
-  display: inline-block;
-  width: 36px;
-  text-align: center;
-  font-size: 28px;
-  color: #aaa69d;
-  cursor: pointer;
-}
-
-.review-form fieldset .selected {
-  color: #b54110;
-}
-
-.review-form input[type="radio"] {
-  position: absolute;
-  opacity: 0;
-}
-
-.review-form fieldset label:has(:focus-visible) {
-  outline: 2px solid #1b1b19;
-}
-
-.review-form input[type="email"], .review-form textarea, .account-dialog input {
-  width: 100%;
-  min-width: 0;
-  border: 1px solid #c5c2ba;
-  border-radius: 6px;
-  padding: 8px 12px;
-  resize: vertical;
-}
-
-.purchase > button:enabled, .review-form button, .account-dialog form button {
-  background: #ff642f;
-  color: #1b1b19;
-  cursor: pointer;
-}
-
-.purchase > button:enabled:hover, .review-form button:hover, .account-dialog form button:hover {
-  background: #ff794c;
-}
-
-.account-dialog {
-  width: min(420px, 94%);
-  padding: 36px clamp(20px, 5vw, 36px);
-}
-
-.account-dialog h2, .cart-dialog h2 {
-  margin: 0 0 24px;
-  font-size: 30px;
-  letter-spacing: -1px;
-}
-
-.account-dialog form {
-  display: grid;
-  gap: 16px;
-}
-
-.account-dialog p {
-  margin: 20px 0 0;
-  text-align: center;
-}
-
-.account-dialog [role="status"] {
-  color: #625f59;
+.field-error, .remove {
+  color: #a2320b;
   font-size: 14px;
 }
 
-.profile-link {
-  display: block;
-  margin: 20px auto 0;
-  padding: 4px;
-  background: none;
-  border: none;
-  color: #625f59;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
+.review-form, .account-page form {
+  display: grid;
+  gap: 20px;
+}
+
+.account-page {
+  max-width: 400px;
+  margin: 4vh auto;
+}
+
+.account-page p {
+  text-align: center;
 }
 
 .profile-info {
@@ -498,68 +447,49 @@ dialog::backdrop {
   margin: 28px 0 12px;
 }
 
-.order {
+.order-link, .order li {
   border-top: 1px solid #dcdad3;
-}
-
-.order summary, .order li {
   display: flex;
   align-items: center;
   gap: 16px;
+  padding-block: 18px;
 }
 
-.order summary {
-  padding: 16px 0;
-  cursor: pointer;
+.order-link {
+  text-decoration: none;
 }
 
-.order summary::after {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid;
-  border-bottom: 2px solid;
-  transform: rotate(45deg);
-  margin: 0 4px 4px 0;
+.order-link:hover strong {
+  text-decoration: underline;
 }
 
-.order[open] summary::after {
-  transform: rotate(225deg);
-  margin-top: 8px;
+.order h2 {
+  margin-block: 24px 8px;
 }
 
-.order small {
+.order small, .order-link small {
   display: block;
   color: #625f59;
   font-size: 14px;
 }
 
-.order summary > strong, .order li > strong {
+.order-link > strong, .order li > strong {
   margin-left: auto;
   white-space: nowrap;
-}
-
-.order ul {
-  margin: 0;
-  padding: 0;
-}
-
-.order li {
-  margin-bottom: 16px;
 }
 
 .order img {
   width: 68px;
 }
 
-.cart-dialog, .account-dialog.profile {
-  width: min(720px, 94%);
-  padding: 36px clamp(18px, 4vw, 36px);
+.cart-page, .profile, .order {
+  max-width: 820px;
+  margin: auto;
 }
 
-.cart-dialog ul {
+.cart-page ul, .order ul {
   padding: 0;
-  border-top: 1px solid #dcdad3;
+  border-block: 1px solid #dcdad3;
 }
 
 .cart-item {
@@ -587,18 +517,8 @@ dialog::backdrop {
   color: #625f59;
 }
 
-.cart-item .remove, .cart-actions .back {
-  border: none;
-  background: none;
-  padding: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.cart-item .remove {
-  color: #9c3410;
-  font-size: 14px;
+.cart-item:last-child {
+  border-bottom: none;
 }
 
 .cart-item strong {
@@ -631,14 +551,17 @@ footer {
 }
 
 @media (max-width: 950px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .album-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 700px) {
   header {
-    flex-wrap: wrap;
     gap: 16px;
     padding: 16px 0;
   }
@@ -652,10 +575,8 @@ footer {
     font-size: 14px;
   }
 
-  header input {
-    order: 1;
-    flex-basis: 100%;
-    max-width: none;
+  .filters input, .filters button {
+    grid-column: 1 / -1;
   }
 
   main {
@@ -679,12 +600,8 @@ footer {
     margin-top: 18px;
   }
 
-  .album-details {
-    padding: 48px 20px 24px;
-  }
-
   .album-info, .reviews {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 
@@ -713,7 +630,7 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .order summary, .order li {
+  .order-link, .order li {
     gap: 10px;
     font-size: 14px;
   }
@@ -722,7 +639,7 @@ footer {
     width: 48px;
   }
 
-  .order summary::after {
-    flex-shrink: 0;
+  .filters {
+    grid-template-columns: 1fr;
   }
 }
