@@ -31,7 +31,7 @@ jobs:
             echo "dir=client" >> "$GITHUB_OUTPUT"
           else
             echo "dir=" >> "$GITHUB_OUTPUT"
-            echo "::notice::Frontend directory (frontend/ or client/) with package.json not found yet — skipping frontend checks."
+            echo "::notice::Frontend directory (frontend/ or client/) with package.json not found yet. Skipping frontend checks."
           fi
 
       - name: Setup Node.js
@@ -99,7 +99,7 @@ jobs:
             echo "dir=server" >> "$GITHUB_OUTPUT"
           else
             echo "dir=" >> "$GITHUB_OUTPUT"
-            echo "::notice::Backend directory (backend/ or server/) with package.json not found yet — skipping backend checks."
+            echo "::notice::Backend directory (backend/ or server/) with package.json not found yet. Skipping backend checks."
           fi
 
       - name: Setup Node.js
