@@ -3,12 +3,12 @@ import * as ordersApi from "../api/ordersApi";
 import { useAuth } from "./useAuth";
 import { useCart } from "./useCart";
 
-export function useOrders({ all = false } = {}) {
+export function useOrders({ all = false, autoLoad = true } = {}) {
   const { isAuthenticated } = useAuth();
   const { refreshCart } = useCart();
 
   const [orders, setOrders] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(autoLoad);
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -19,6 +19,10 @@ export function useOrders({ all = false } = {}) {
       setOrders([]);
       setSelectedOrder(null);
       setError(null);
+      setIsLoading(false);
+      return;
+    }
+    if (!autoLoad) {
       setIsLoading(false);
       return;
     }
@@ -47,7 +51,7 @@ export function useOrders({ all = false } = {}) {
     }
     loadOrders();
     return () => controller.abort();
-  }, [isAuthenticated, all, reloadKey]);
+  }, [isAuthenticated, all, autoLoad, reloadKey]);
 
   function refreshOrders() {
     setReloadKey((k) => k + 1);
